@@ -585,6 +585,20 @@
       <span style="color:#7c5cbf;">Source : Google Drive, Facebook, TikTok ou Instagram · Langues supportées : FR · EN · AR · ES</span>
     </div>
 
+    <!-- 01/01/2027 : TOGGLE BRUITS (visible seulement en mode ElevenLabs) -->
+    <label class="toggle-row" id="bruitsToggleRow" for="toggleBruits" style="display:none;">
+      <div class="toggle-info">
+        <span class="toggle-label">🔊 Garder les rires et bruitages</span>
+        <span class="toggle-desc" id="bruitsToggleDesc">
+          <span class="badge badge-off">OFF</span> fond sonore d'origine gardé, voix d'origine retirées
+        </span>
+      </div>
+      <div class="toggle-switch">
+        <input type="checkbox" id="toggleBruits" onchange="onToggleBruits(this)" />
+        <span class="toggle-track"></span>
+      </div>
+    </label>
+
     <!-- TOGGLE VITESSE (caché en mode Voix Clonée) -->
     <label class="toggle-row" id="toggleRow" for="toggleVitesse">
       <div class="toggle-info">
@@ -729,6 +743,13 @@
     }
   }
 
+  // 01/01/2027 : TOGGLE BRUITS (option bruits de /dubel)
+  function onToggleBruits(checkbox) {
+    document.getElementById('bruitsToggleDesc').innerHTML = checkbox.checked
+      ? '<span class="badge" style="background:#1a0a3a;border-color:#5b21b6;color:#a78bfa;">ON</span> rires, musique et bruitages d\'origine gardés'
+      : '<span class="badge badge-off">OFF</span> fond sonore d\'origine gardé, voix d\'origine retirées';
+  }
+
   // TOGGLE VOIX CLONEE V2 (ElevenLabs)
   function onToggleVoixCloneeV2(checkbox) {
     const vc2Row  = document.getElementById('vcV2ToggleRow');
@@ -747,6 +768,7 @@
       vc2Row.classList.add('vc2-active');
       vc2Desc.innerHTML = '<span class="badge" style="background:#1a0a3a;border-color:#5b21b6;color:#a78bfa;">ON</span> voix clonée ElevenLabs';
       vc2Note.style.display = 'block';
+      document.getElementById('bruitsToggleRow').style.display = '';
       voixFld.style.display = 'none';
       speedFld.style.display = 'none';
       if (['upload', 'youtube'].includes(activeTab)) switchTab('drive');
@@ -756,6 +778,9 @@
       vc2Row.classList.remove('vc2-active');
       vc2Desc.innerHTML = '<span class="badge badge-off">OFF</span> zéro hallucination · qualité premium';
       vc2Note.style.display = 'none';
+      const bt = document.getElementById('toggleBruits');
+      if (bt.checked) { bt.checked = false; onToggleBruits(bt); }
+      document.getElementById('bruitsToggleRow').style.display = 'none';
       voixFld.style.display = '';
       speedFld.style.display = '';
       document.getElementById('tab-upload').classList.remove('locked');
@@ -930,7 +955,7 @@
         const response = await fetch(WEBHOOK_VC2_URL, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ driveUrl, sourceUrl, targetLang, chatId: '5991850378' }),
+          body: JSON.stringify({ driveUrl, sourceUrl, targetLang, chatId: '5991850378', ambiance: document.getElementById('toggleBruits').checked ? 0.7 : 0 }),
           signal: controller.signal
         });
         clearTimeout(timeoutId);
